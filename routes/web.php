@@ -44,18 +44,18 @@ Route::middleware(['auth', 'pet.staff.only'])->group(function () {
     Route::post('/drop-in/check-user', [DropInController::class, 'checkUser'])->name('drop-in.check-user');
 
     // Pet Staff Dashboard
-    Route::get('/petstaff/dashboard', [PetStaffDashboardController::class, 'index'])->name('pet-staff.dashboard');
-    Route::post('/petstaff/checkout/{id}', [PetStaffDashboardController::class, 'checkout'])->name('pet-staff.checkout');
-    Route::post('/petstaff/dropped-in/{id}', [PetStaffDashboardController::class, 'dropped_in'])->name('pet-staff.dropped-in');
-    Route::post('/petstaff/cancel/{id}', [PetStaffDashboardController::class, 'cancel'])->name('pet-staff.cancel');
-    Route::post('/petstaff/reprint/{id}', [PetStaffDashboardController::class, 'reprint'])->name('pet-staff.reprint');
+    Route::get('/petstaff/dashboard', [PetStaffDashboardController::class, 'index'])->name('petstaff.dashboard');
+    Route::post('/petstaff/checkout/{id}', [PetStaffDashboardController::class, 'checkout'])->name('petstaff.checkout');
+    Route::post('/petstaff/dropped-in/{id}', [PetStaffDashboardController::class, 'dropped_in'])->name('petstaff.dropped-in');
+    Route::post('/petstaff/cancel/{id}', [PetStaffDashboardController::class, 'cancel'])->name('petstaff.cancel');
+    Route::post('/petstaff/reprint/{id}', [PetStaffDashboardController::class, 'reprint'])->name('petstaff.reprint');
     // The only way to read a printed summary — they live on the private disk
     // (Plan 07), because they carry owner PII, health notes and the signature.
-    Route::get('/petstaff/check-in/{checkIn}/document', [PetStaffDashboardController::class, 'document'])->name('pet-staff.check-in.document');
+    Route::get('/petstaff/check-in/{checkIn}/document', [PetStaffDashboardController::class, 'document'])->name('petstaff.check-in.document');
 
-    // Terms & Conditions editor (entered from the pet-staff dashboard)
-    Route::get('/petstaff/terms', [TermsAndConditionsController::class, 'edit'])->name('pet-staff.terms.edit');
-    Route::put('/petstaff/terms', [TermsAndConditionsController::class, 'update'])->name('pet-staff.terms.update');
+    // Terms & Conditions editor (entered from the petstaff dashboard)
+    Route::get('/petstaff/terms', [TermsAndConditionsController::class, 'edit'])->name('petstaff.terms.edit');
+    Route::put('/petstaff/terms', [TermsAndConditionsController::class, 'update'])->name('petstaff.terms.update');
 
     // Signatures. Deliberately web routes, not api.php: the `api` middleware
     // group is stateless (Sanctum's stateful middleware is commented out in
@@ -66,11 +66,10 @@ Route::middleware(['auth', 'pet.staff.only'])->group(function () {
 });
 
 Route::redirect('/dropin', '/drop-in');
-// Convenience aliases. The canonical URL prefix is `/petstaff` (no hyphen) even
-// though the route *names* are `pet-staff.*` — both spellings land on the dashboard.
+// Convenience aliases. The canonical prefix is `/petstaff` and the route names are
+// `petstaff.*` — no hyphen anywhere.
 Route::redirect('/petstaff', '/petstaff/dashboard');
 Route::redirect('/staff', '/petstaff/dashboard');
-Route::redirect('/pet-staff', '/petstaff/dashboard');
 // -----------------------
 // ---------------------
 // Check-in routes

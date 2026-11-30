@@ -11,8 +11,8 @@ use Illuminate\View\View;
 /**
  * Terms & Conditions editor for pet staff, plus the public read endpoint.
  *
- * Editing routes live under `pet-staff/*` (see routes/web.php) and are entered from
- * the pet-staff dashboard. Saving never overwrites text: it publishes a new version.
+ * Editing routes live under `petstaff/*` (see routes/web.php) and are entered from
+ * the petstaff dashboard. Saving never overwrites text: it publishes a new version.
  */
 class TermsAndConditionsController extends Controller
 {
@@ -28,7 +28,7 @@ class TermsAndConditionsController extends Controller
     /** Editor form, pre-filled with the active version. */
     public function edit(): View
     {
-        return view('pet-staff.terms-edit', [
+        return view('petstaff.terms-edit', [
             'terms' => TermsAndConditions::active()->with('updatedBy')->first(),
         ]);
     }
@@ -50,7 +50,7 @@ class TermsAndConditionsController extends Controller
         );
 
         return redirect()
-            ->route('pet-staff.terms.edit')
+            ->route('petstaff.terms.edit')
             ->with('success', "Terms & Conditions saved as version {$terms->version}.");
     }
 

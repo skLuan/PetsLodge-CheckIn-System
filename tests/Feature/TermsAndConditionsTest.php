@@ -97,7 +97,7 @@ class TermsAndConditionsTest extends TestCase
     /** @test */
     public function a_guest_cannot_open_the_terms_editor()
     {
-        $this->get(route('pet-staff.terms.edit'))->assertRedirect(route('login'));
+        $this->get(route('petstaff.terms.edit'))->assertRedirect(route('login'));
     }
 
     /** @test */
@@ -105,7 +105,7 @@ class TermsAndConditionsTest extends TestCase
     {
         // PetStaffOnly redirects to "/" with an error rather than aborting 403.
         $this->actingAs(User::factory()->create()) // default role: CLIENT
-            ->get(route('pet-staff.terms.edit'))
+            ->get(route('petstaff.terms.edit'))
             ->assertRedirect('/');
     }
 
@@ -113,7 +113,7 @@ class TermsAndConditionsTest extends TestCase
     public function pet_staff_can_open_the_terms_editor_and_see_the_active_version()
     {
         $this->actingAs(User::factory()->petStaff()->create())
-            ->get(route('pet-staff.terms.edit'))
+            ->get(route('petstaff.terms.edit'))
             ->assertOk()
             ->assertSee('Health and Vaccination Requirements', false)
             ->assertSee('Version 1');
@@ -122,7 +122,7 @@ class TermsAndConditionsTest extends TestCase
     /** @test */
     public function a_guest_cannot_update_the_terms()
     {
-        $this->put(route('pet-staff.terms.update'), ['content' => '<p>Hacked</p>'])
+        $this->put(route('petstaff.terms.update'), ['content' => '<p>Hacked</p>'])
             ->assertRedirect(route('login'));
 
         $this->assertSame(1, TermsAndConditions::count());
@@ -132,7 +132,7 @@ class TermsAndConditionsTest extends TestCase
     public function a_non_staff_user_cannot_update_the_terms()
     {
         $this->actingAs(User::factory()->create())
-            ->put(route('pet-staff.terms.update'), ['content' => '<p>Hacked</p>'])
+            ->put(route('petstaff.terms.update'), ['content' => '<p>Hacked</p>'])
             ->assertRedirect('/');
 
         $this->assertSame(1, TermsAndConditions::count());
@@ -148,11 +148,11 @@ class TermsAndConditionsTest extends TestCase
         $staff = User::factory()->petStaff()->create();
 
         $this->actingAs($staff)
-            ->put(route('pet-staff.terms.update'), [
+            ->put(route('petstaff.terms.update'), [
                 'title' => 'Terms & Conditions',
                 'content' => '<p>Version two of the legal text.</p>',
             ])
-            ->assertRedirect(route('pet-staff.terms.edit'))
+            ->assertRedirect(route('petstaff.terms.edit'))
             ->assertSessionHas('success');
 
         $this->assertSame(2, TermsAndConditions::count());
@@ -169,7 +169,7 @@ class TermsAndConditionsTest extends TestCase
     public function updating_requires_content()
     {
         $this->actingAs(User::factory()->petStaff()->create())
-            ->put(route('pet-staff.terms.update'), ['content' => ''])
+            ->put(route('petstaff.terms.update'), ['content' => ''])
             ->assertSessionHasErrors('content');
 
         $this->assertSame(1, TermsAndConditions::count());
@@ -179,7 +179,7 @@ class TermsAndConditionsTest extends TestCase
     public function dangerous_markup_is_stripped_before_the_new_version_is_stored()
     {
         $this->actingAs(User::factory()->petStaff()->create())
-            ->put(route('pet-staff.terms.update'), [
+            ->put(route('petstaff.terms.update'), [
                 'content' => '<p>Safe text</p><script>alert("xss")</script>',
             ]);
 
@@ -261,9 +261,9 @@ class TermsAndConditionsTest extends TestCase
         $this->seed(StatusSeeder::class);
 
         $this->actingAs(User::factory()->petStaff()->create())
-            ->get(route('pet-staff.dashboard'))
+            ->get(route('petstaff.dashboard'))
             ->assertOk()
-            ->assertSee(route('pet-staff.terms.edit'), false)
+            ->assertSee(route('petstaff.terms.edit'), false)
             ->assertSee('Terms &amp; Conditions', false);
     }
 }

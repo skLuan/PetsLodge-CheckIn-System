@@ -253,8 +253,8 @@ The heart of the app. **`cookies-and-form/` is where most feature work happens.*
 | `components/pop-ups/` | Modals: `feeding-medication`, `grooming`, `terms-conditions`. |
 | `components/progress/` | Progress bar / circle. |
 | `components/tabbar.blade.php`, `CheckInSummary.blade.php` | Tab bar, summary. |
-| `pet-staff/dashboard.blade.php`, `Drop-in*.blade.php` | Staff dashboard, drop-in pages. |
-| `pet-staff/terms-edit.blade.php` | T&C editor (HTML textarea + Alpine live preview). |
+| `petstaff/dashboard.blade.php`, `Drop-in*.blade.php` | Staff dashboard, drop-in pages. |
+| `petstaff/terms-edit.blade.php` | T&C editor (HTML textarea + Alpine live preview). |
 | `components/signature-pad.blade.php` | The signature canvas + Clear button, embedded in `Drop-in-confirmation.blade.php`. |
 | `emails/layouts/base.blade.php` | Shared branded email shell (inline CSS + tables — email clients ignore external CSS). |
 | `emails/check-in-confirmation.blade.php`, `drop-in.blade.php`, `drop-out.blade.php` | The three client emails. |
@@ -273,8 +273,8 @@ The heart of the app. **`cookies-and-form/` is where most feature work happens.*
   per-step `/api/checkin/step1..step5/...`, `/api/update-session-checkin`, `/api/check-user`,
   `/api/terms/active`.
 
-> ⚠️ Staff URLs are `/petstaff/*` (no hyphen) while their **route names** are
-> `pet-staff.*` (with hyphen). Easy to get wrong — always use `route()`.
+> Staff URLs (`/petstaff/*`), route names (`petstaff.*`) and views (`petstaff/`) all use
+> the same hyphen-free spelling (unified 2026-11-27). Still prefer `route()`.
 - `routes/auth.php` — Breeze auth routes.
 
 ### Other
@@ -554,7 +554,7 @@ Common symptoms → look here:
 - **Change the printed/PDF summary** → `resources/views/pdf-for-print.blade.php` +
   `PdfService`.
 - **Add a staff dashboard action** → `routes/web.php` (under `pet.staff.only`) +
-  `PetStaffDashboardController` + `resources/views/pet-staff/dashboard.blade.php`.
+  `PetStaffDashboardController` + `resources/views/petstaff/dashboard.blade.php`.
 
 ---
 

@@ -3,7 +3,7 @@
 
         <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
             <h1 class="text-3xl font-bold">Edit Terms &amp; Conditions</h1>
-            <a href="{{ route('pet-staff.dashboard') }}"
+            <a href="{{ route('petstaff.dashboard') }}"
                 class="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 transition">
                 &larr; Back to dashboard
             </a>
@@ -48,7 +48,7 @@
 
         {{-- The preview mirrors the textarea via Alpine. `content` is seeded from the
              textarea itself on init so the ~9KB of HTML isn't duplicated into an attribute. --}}
-        <form method="POST" action="{{ route('pet-staff.terms.update') }}" x-data="{ content: '' }"
+        <form method="POST" action="{{ route('petstaff.terms.update') }}" x-data="{ content: '' }"
             x-init="content = $refs.editor.value">
             @csrf
             @method('PUT')
@@ -88,7 +88,7 @@
                     class="px-6 py-2 bg-green text-white rounded hover:bg-green-dark transition">
                     Publish new version
                 </button>
-                <a href="{{ route('pet-staff.dashboard') }}"
+                <a href="{{ route('petstaff.dashboard') }}"
                     class="px-6 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 transition">
                     Cancel
                 </a>

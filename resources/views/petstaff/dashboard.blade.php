@@ -3,7 +3,7 @@
         <div class="flex flex-wrap justify-between items-center gap-4 mb-8">
             <h1 class="text-3xl font-bold">Pet Staff Dashboard</h1>
 
-            <a href="{{ route('pet-staff.terms.edit') }}"
+            <a href="{{ route('petstaff.terms.edit') }}"
                 class="px-4 py-2 bg-green text-white rounded hover:bg-green-dark transition">
                 Edit Terms &amp; Conditions
             </a>
@@ -45,7 +45,7 @@
                                 </p>
 
                                 <div class="flex gap-2">
-                                    <form action="{{ route('pet-staff.dropped-in', $checkIn->id) }}" method="POST"
+                                    <form action="{{ route('petstaff.dropped-in', $checkIn->id) }}" method="POST"
                                         class="flex-1">
                                         @csrf
                                         <button type="submit"
@@ -54,7 +54,7 @@
                                         </button>
                                     </form>
 
-                                    <form action="{{ route('pet-staff.cancel', $checkIn->id) }}" method="POST"
+                                    <form action="{{ route('petstaff.cancel', $checkIn->id) }}" method="POST"
                                         class="flex-1">
                                         @csrf
                                         <button type="submit"
@@ -99,7 +99,7 @@
                                 </p>
 
                                 <div class="flex gap-2">
-                                    <form action="{{ route('pet-staff.checkout', $checkIn->id) }}" method="POST"
+                                    <form action="{{ route('petstaff.checkout', $checkIn->id) }}" method="POST"
                                         class="flex-1">
                                         @csrf
                                         <button type="submit"
@@ -109,7 +109,7 @@
                                     </form>
 
                                     @if ($checkIn->document_path)
-                                        <form action="{{ route('pet-staff.reprint', $checkIn->id) }}" method="POST"
+                                        <form action="{{ route('petstaff.reprint', $checkIn->id) }}" method="POST"
                                             class="flex-1">
                                             @csrf
                                             <button type="submit"
@@ -121,7 +121,7 @@
 
                                         {{-- Summaries live on the private disk (Plan 07); this
                                              authenticated route is the only way to open one. --}}
-                                        <a href="{{ route('pet-staff.check-in.document', $checkIn) }}" target="_blank"
+                                        <a href="{{ route('petstaff.check-in.document', $checkIn) }}" target="_blank"
                                             class="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 transition text-center"
                                             title="Open the check-in document">
                                             View PDF

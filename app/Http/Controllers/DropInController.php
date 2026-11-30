@@ -243,7 +243,7 @@ class DropInController extends Controller
                 return response()->json([
                     'message' => 'Print job sent successfully!',
                     // Authenticated staff-only link; there is no public PDF URL.
-                    'documentUrl' => $checkIn ? route('pet-staff.check-in.document', $checkIn) : null,
+                    'documentUrl' => $checkIn ? route('petstaff.check-in.document', $checkIn) : null,
                     'printResponse' => $response['data'] ?? null,
                 ], 200);
             } else {

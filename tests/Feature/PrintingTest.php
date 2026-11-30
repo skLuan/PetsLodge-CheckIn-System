@@ -417,8 +417,8 @@ class PrintingTest extends TestCase
         $this->givenStoredPdf($checkIn, 'reprint');
 
         $this->actingAs($this->staff())
-            ->post(route('pet-staff.reprint', $checkIn->id))
-            ->assertRedirect(route('pet-staff.dashboard'))
+            ->post(route('petstaff.reprint', $checkIn->id))
+            ->assertRedirect(route('petstaff.dashboard'))
             ->assertSessionHas('success');
 
         $sent = base64_decode($this->sentPayload()['content'], true);
@@ -432,8 +432,8 @@ class PrintingTest extends TestCase
         $checkIn = $this->makeCheckIn();
 
         $this->actingAs($this->staff())
-            ->post(route('pet-staff.reprint', $checkIn->id))
-            ->assertRedirect(route('pet-staff.dashboard'))
+            ->post(route('petstaff.reprint', $checkIn->id))
+            ->assertRedirect(route('petstaff.dashboard'))
             ->assertSessionHas('error');
 
         $this->assertCount(0, $this->transactions);
@@ -447,8 +447,8 @@ class PrintingTest extends TestCase
         $checkIn->update(['document_path' => 'pdfs/2026/08/vanished.pdf']);
 
         $this->actingAs($this->staff())
-            ->post(route('pet-staff.reprint', $checkIn->id))
-            ->assertRedirect(route('pet-staff.dashboard'))
+            ->post(route('petstaff.reprint', $checkIn->id))
+            ->assertRedirect(route('petstaff.dashboard'))
             ->assertSessionHas('error');
 
         $this->assertCount(0, $this->transactions);
@@ -460,7 +460,7 @@ class PrintingTest extends TestCase
         $checkIn = $this->makeCheckIn();
         $this->givenStoredPdf($checkIn);
 
-        $this->post(route('pet-staff.reprint', $checkIn->id))->assertRedirect();
+        $this->post(route('petstaff.reprint', $checkIn->id))->assertRedirect();
     }
 
     /** @test */
@@ -470,7 +470,7 @@ class PrintingTest extends TestCase
         $this->givenStoredPdf($checkIn);
 
         $this->actingAs(User::factory()->create())
-            ->post(route('pet-staff.reprint', $checkIn->id))
+            ->post(route('petstaff.reprint', $checkIn->id))
             ->assertRedirect('/');
     }
 
@@ -514,7 +514,7 @@ class PrintingTest extends TestCase
         $this->givenStoredPdf($checkIn);
 
         $response = $this->actingAs($this->staff())
-            ->get(route('pet-staff.check-in.document', $checkIn));
+            ->get(route('petstaff.check-in.document', $checkIn));
 
         $response->assertOk();
         $this->assertSame('application/pdf', $response->headers->get('content-type'));
@@ -526,7 +526,7 @@ class PrintingTest extends TestCase
         $checkIn = $this->makeCheckIn();
         $this->givenStoredPdf($checkIn);
 
-        $this->get(route('pet-staff.check-in.document', $checkIn))->assertRedirect();
+        $this->get(route('petstaff.check-in.document', $checkIn))->assertRedirect();
     }
 
     /** @test */
@@ -535,7 +535,7 @@ class PrintingTest extends TestCase
         $checkIn = $this->makeCheckIn();
 
         $this->actingAs($this->staff())
-            ->get(route('pet-staff.check-in.document', $checkIn))
+            ->get(route('petstaff.check-in.document', $checkIn))
             ->assertNotFound();
     }
 

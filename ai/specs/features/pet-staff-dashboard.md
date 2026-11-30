@@ -17,11 +17,11 @@ Driven by `Status` (seeded: `CHECKED_IN`, `PRINTED`, `DROPPED_IN`, `CHECKED_OUT`
 ## Routes & endpoints
 
 All `auth` + `pet.staff.only` (`routes/web.php` → `PetStaffDashboardController`):
-- `GET /pet-staff/dashboard` → `index`
-- `POST /pet-staff/checkout/{id}` → `checkout`
-- `POST /pet-staff/dropped-in/{id}` → `dropped_in`
-- `POST /pet-staff/cancel/{id}` → `cancel`
-- `POST /pet-staff/reprint/{id}` → `reprint`
+- `GET /petstaff/dashboard` → `index`
+- `POST /petstaff/checkout/{id}` → `checkout`
+- `POST /petstaff/dropped-in/{id}` → `dropped_in`
+- `POST /petstaff/cancel/{id}` → `cancel`
+- `POST /petstaff/reprint/{id}` → `reprint`
 
 ## Backend (`PetStaffDashboardController`)
 
@@ -35,7 +35,7 @@ All `auth` + `pet.staff.only` (`routes/web.php` → `PetStaffDashboardController
 
 ## Frontend
 
-- View: `resources/views/pet-staff/dashboard.blade.php` — two sections (checked-in /
+- View: `resources/views/petstaff/dashboard.blade.php` — two sections (checked-in /
   dropped-in), action buttons per row, success/error flash messages.
 
 ## Behavior & flow
@@ -52,4 +52,4 @@ CHECKED_IN ──dropped_in──▶ DROPPED_IN ──checkout──▶ CHECKED_
 ## Key files
 
 `app/Http/Controllers/PetStaffDashboardController.php`, `app/Models/Status.php`,
-`resources/views/pet-staff/dashboard.blade.php`.
+`resources/views/petstaff/dashboard.blade.php`.

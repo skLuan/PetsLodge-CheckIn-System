@@ -132,8 +132,8 @@ class TransactionalEmailTest extends TestCase
         $checkIn = $this->makeCheckIn($user, $this->makePet($user));
 
         $this->actingAs($this->staff())
-            ->post(route('pet-staff.dropped-in', $checkIn->id))
-            ->assertRedirect(route('pet-staff.dashboard'));
+            ->post(route('petstaff.dropped-in', $checkIn->id))
+            ->assertRedirect(route('petstaff.dashboard'));
 
         Event::assertDispatched(
             PetDroppedIn::class,
@@ -150,8 +150,8 @@ class TransactionalEmailTest extends TestCase
         $checkIn = $this->makeCheckIn($user, $this->makePet($user));
 
         $this->actingAs($this->staff())
-            ->post(route('pet-staff.checkout', $checkIn->id))
-            ->assertRedirect(route('pet-staff.dashboard'));
+            ->post(route('petstaff.checkout', $checkIn->id))
+            ->assertRedirect(route('petstaff.dashboard'));
 
         Event::assertDispatched(
             PetDroppedOut::class,
@@ -192,7 +192,7 @@ class TransactionalEmailTest extends TestCase
         $checkIn = $this->makeCheckIn($user, $this->makePet($user));
 
         $this->actingAs($this->staff())
-            ->post(route('pet-staff.dropped-in', $checkIn->id));
+            ->post(route('petstaff.dropped-in', $checkIn->id));
 
         Mail::assertQueued(
             DropInMail::class,
@@ -209,7 +209,7 @@ class TransactionalEmailTest extends TestCase
         $checkIn = $this->makeCheckIn($user, $this->makePet($user));
 
         $this->actingAs($this->staff())
-            ->post(route('pet-staff.checkout', $checkIn->id));
+            ->post(route('petstaff.checkout', $checkIn->id));
 
         Mail::assertQueued(
             DropOutMail::class,
@@ -355,8 +355,8 @@ class TransactionalEmailTest extends TestCase
         $checkIn = $this->makeCheckIn($user, $this->makePet($user));
 
         $this->actingAs($this->staff())
-            ->post(route('pet-staff.checkout', $checkIn->id))
-            ->assertRedirect(route('pet-staff.dashboard'));
+            ->post(route('petstaff.checkout', $checkIn->id))
+            ->assertRedirect(route('petstaff.dashboard'));
 
         $this->assertSame(
             Status::where('name', 'CHECKED_OUT')->first()->id,
