@@ -94,9 +94,37 @@ would collapse into one. Accepted as unrealistic.
 Deviation from the plan text: the plan only asked for idempotency tests in
 `CheckInSubmissionTest`; the dead endpoint and `/register` were added with the user's OK.
 
+### Bug 1 — add pet stays in edit mode: DONE (same day)
+
+Root cause: `#petInfoForm` decided add-vs-update from `document.querySelector('.pill.selected')`,
+but pill selection is shared by every step and went stale both ways:
+
+| Path | Effect |
+|---|---|
+| Step 3 "Same feeding for all" selects every pill; a pill clicked on step 3 stays selected | Back on step 2, **"Add Pet" overwrote pet 0** — the reported symptom |
+| Step 2 rebuilds the pills without `.selected` on any data change (delete, fast check-in) | Mid-edit, **"Save Pet" appended a duplicate** |
+| `FormHandler.populateFormWithCookies` pre-filled step 2 with pet 0 when nothing was selected | Form full of pet 0 under "Add Pet"; submitting it duplicated pet 0 |
+
+Fix: new `managers/PetSelectionManager.js` holds the edited index explicitly — set only by
+clicking a pill **on step 2**, cleared on save/deselect, shifted or cleared on delete. The
+pills mirror it (`applyToPills()` after every rebuild and on step-2 entry); step-3 entry
+re-selects all pills when "Same feeding for all" is checked; the pet form is only
+pre-filled for an explicit edit. If the edited index no longer exists, submit falls back
+to "add" with a `console.error` (the plan's "state assertion").
+
+**Verification:** `scripts/qa/pet-selection.mjs` drives the real wizard in headless
+Chrome over CDP (no deps): 17/17 checks pass, console clean. The same script on the
+pre-fix build fails 8 checks, starting with `["Charlie","Bravo"]` (Alpha overwritten).
+Not checked by hand on a real tablet/Safari.
+
+Found while writing it (Bug 2 failure-mode inventory, not fixed): if the URL's `phone`
+differs from the draft's, `form-processor.js` clears the draft and does **not** recreate
+it, so `addPetToCheckin` returns `false` silently until step 1's `updateCheckinData`
+recreates it. Harmless in the normal flow (step 1 always comes first), but it is a
+silent no-op path.
+
 ### Still open
 
-- **Bug 1** (add pet stays in edit mode) — JS only, needs browser QA.
 - Bug 2 items 1, 2, 3 and 5 (failure-mode inventory, rogue `document.cookie` writes,
   schema version + quarantine on load, reactivity audit). Item 4 was done 2026-11-06.
 - Findings into `CHECKIN_COOKIE_REFACTOR_README.md`.

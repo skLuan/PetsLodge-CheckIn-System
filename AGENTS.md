@@ -169,6 +169,10 @@ php artisan test --filter=SomeTest              # single test
 
 > ⚠️ There is **no automated JS test suite**. For frontend changes, verify manually
 > in the browser (see the debug helpers in §8) and check the browser console for errors.
+> `scripts/qa/*.mjs` are dependency-free headless-Chrome checks (CDP, Node 22+) that
+> drive the real wizard — see the header of `scripts/qa/pet-selection.mjs` for how to run.
+> Note: a fresh browser must pass **step 1** first, or the wizard drops the draft (URL
+> phone ≠ draft phone) and later steps silently save nothing.
 
 **The suite is all green since 2026-11-30: 170 passed / 0 failed** (Plan 05). The gate is
 now "**everything passes**". The four tests that used to be red were fixed, not skipped:
@@ -227,7 +231,9 @@ The heart of the app. **`cookies-and-form/` is where most feature work happens.*
 
 **`managers/`** (each handles one slice of the form):
 `EditingModeManager` (edit vs. create + original snapshot), `CoreDataManager`,
-`PetManager` / `PetPillManager`, `HealthFormManager`, `InventoryManager` /
+`PetManager` / `PetPillManager`, `PetSelectionManager` (which pet the step-2 form is
+editing — **"Add Pet" vs "Save Pet" is decided by it, never by `.pill.selected`**, which
+step 3 also changes), `HealthFormManager`, `InventoryManager` /
 `InventoryFormManager`, `FormHandler`, `NavigationManager`, `ValidationManager`,
 `SubmissionManager`, `PopupManager`, `CheckInSummaryUpdater`, `FastCheckinManager`,
 `UtilitiesManager`, `index.js` (barrel export).

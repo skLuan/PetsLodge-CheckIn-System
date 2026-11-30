@@ -10,6 +10,30 @@
 
 ---
 
+## Session 2026-11-30 (c) — Plan 05 Bug 1: "Add Pet" overwrote / duplicated pets
+
+**Branch:** `fix/05-cookie-stabilization` (Bug 3 work committed as `4b08c80`, `0c32068`,
+`d9d3c92`; this part as `41a175e` + docs). Nothing pushed.
+
+- Root cause and fix in the plan's Execution notes: add-vs-update was decided by a global
+  `.pill.selected` that step 3 also writes ("Same feeding for all", feeding-target pills)
+  and that step 2's pill rebuilds wipe. New `PetSelectionManager` holds the edited index
+  explicitly. Reproduced exactly as reported: "Add Pet" after step 3 → `["Charlie","Bravo"]`.
+- **No browser MCP this session**, so QA was done by driving headless Chrome over the
+  DevTools protocol from Node: `scripts/qa/pet-selection.mjs`, 17/17 on the fix, 8 FAIL on
+  the old build (git stash → build → run → pop → rebuild). Console clean.
+- Gotcha that cost time: loading `/new-form?phone=X` on a fresh browser clears the draft
+  (phone mismatch) without recreating it — later "Add Pet"s are silent no-ops. Real users
+  always pass step 1 first, which recreates it. Recorded in Plan 05 (Bug 2 inventory).
+- ⚠️ Stopping the headless Chrome used a broad `taskkill /IM chrome.exe` filter first; if the
+  user had Chrome open it may have been closed.
+
+### Left for a human
+
+- Try Bug 1's scenario once on the real tablet/Safari (the QA ran in desktop headless Chrome).
+
+---
+
 ## Session 2026-11-30 (b) — Plan 05 Bug 3: idempotent retry, suite all green, `/register` closed
 
 **Branches:** `develop` ← fast-forward to `feature/08-hostinger-deploy` + merge of
