@@ -5,6 +5,7 @@ import { InventoryManager } from "../managers/InventoryManager.js";
 import { UtilitiesManager } from "../managers/UtilitiesManager.js";
 import { NavigationManager } from "../managers/NavigationManager.js";
 import { FastCheckinManager } from "../managers/FastCheckinManager.js";
+import { PetSelectionManager } from "../managers/PetSelectionManager.js";
 import Pill from "../../Pill.js";
 import config from "../config.js";
 import Utils from "../../Utils.js";
@@ -155,6 +156,9 @@ class UIManager {
                         
                     }
                 });
+
+                // The rebuilt pills carry no `.selected`; restore the edited pet's.
+                PetSelectionManager.applyToPills();
 
                 // Refresh fast check-in pills after rebuilding pet pills
                 FastCheckinManager.refresh();

@@ -14,6 +14,7 @@ export { PetManager } from './PetManager.js';
 
 // UI and interaction managers
 export { PetPillManager } from './PetPillManager.js';
+export { PetSelectionManager } from './PetSelectionManager.js';
 export { PopupManager } from './PopupManager.js';
 export { InventoryFormManager } from './InventoryFormManager.js';
 export { HealthFormManager } from './HealthFormManager.js';

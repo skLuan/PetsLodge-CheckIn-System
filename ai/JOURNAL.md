@@ -10,6 +10,69 @@
 
 ---
 
+## Session 2026-11-30 (c) — Plan 05 Bug 1: "Add Pet" overwrote / duplicated pets
+
+**Branch:** `fix/05-cookie-stabilization` (Bug 3 work committed as `4b08c80`, `0c32068`,
+`d9d3c92`; this part as `41a175e` + docs). Nothing pushed.
+
+- Root cause and fix in the plan's Execution notes: add-vs-update was decided by a global
+  `.pill.selected` that step 3 also writes ("Same feeding for all", feeding-target pills)
+  and that step 2's pill rebuilds wipe. New `PetSelectionManager` holds the edited index
+  explicitly. Reproduced exactly as reported: "Add Pet" after step 3 → `["Charlie","Bravo"]`.
+- **No browser MCP this session**, so QA was done by driving headless Chrome over the
+  DevTools protocol from Node: `scripts/qa/pet-selection.mjs`, 17/17 on the fix, 8 FAIL on
+  the old build (git stash → build → run → pop → rebuild). Console clean.
+- Gotcha that cost time: loading `/new-form?phone=X` on a fresh browser clears the draft
+  (phone mismatch) without recreating it — later "Add Pet"s are silent no-ops. Real users
+  always pass step 1 first, which recreates it. Recorded in Plan 05 (Bug 2 inventory).
+- ⚠️ Stopping the headless Chrome used a broad `taskkill /IM chrome.exe` filter first; if the
+  user had Chrome open it may have been closed.
+
+### Left for a human
+
+- Try Bug 1's scenario once on the real tablet/Safari (the QA ran in desktop headless Chrome).
+
+---
+
+## Session 2026-11-30 (b) — Plan 05 Bug 3: idempotent retry, suite all green, `/register` closed
+
+**Branches:** `develop` ← fast-forward to `feature/08-hostinger-deploy` + merge of
+`chore/06-ui-polish` (`764aee8`, journal conflict resolved by keeping both entries; suite
+156/4 on the merge, unchanged). Work on `fix/05-cookie-stabilization` off it — **uncommitted**.
+Nothing pushed.
+
+**Environment:** `.env.docker` was still the empty *directory* Docker created on 2026-11-27,
+so `app`/`queue` could not start. Rebuilt it from `.env` with `DB_HOST=mysql` (gitignored).
+⚠️ The live PrintNode key it used to hold is gone — `.env` had `PRINTNODE_FAKE=false`
+and whatever key `.env` carries.
+
+**Plan 05 taken over from the mid dev (user's call).** Details in the plan's Execution notes:
+
+- Step 2 created a new pet on every replay, so a half-failed multi-pet submission retried
+  with Submit duplicated pets and open stays. Now reuses a pet **with an open stay** only.
+- `/api/checkin/submit` (always 500) removed; `CheckInSubmissionTest` rewritten around the
+  real step1→5 flow.
+- **Security:** Breeze `/register` made every account `ADMIN` and is public on
+  petlodge.fun (only saved by a 500 on the missing `phone`). Removed; new
+  `php artisan staff:create`.
+- `ExampleTest` fixed to the intended redirect.
+- Suite **170 passed / 0 failed** (was 156/4). Pint on the 10 touched PHP files.
+- Docs: `AGENTS.md` §4/§5/§6b, `CLAUDE.md` (baseline, `.env.docker` trap, **"app is not
+  live yet" was stale — it is live**), 5 specs, master plan rows 3 and 8, Plan 08 test-gate note.
+
+Gotcha: a `cat > file` with no heredoc in a Bash call waited on stdin and hung the tool;
+pass `< /dev/null` to `docker compose exec -T`.
+
+### Left for a human
+
+- Re-enter the real PrintNode key in `.env.docker` if local printing is needed.
+- After this branch is deployed: create the first staff login on the server with
+  `/opt/alt/php83/usr/bin/php artisan staff:create …`.
+- Plan 05 Bug 1 (add-pet edit mode) and Bug 2 need browser QA.
+- The CI test gate (Plan 08) can now be enabled — the suite is green.
+
+---
+
 ## Session 2026-11-30 — Plan 02 closed (production email received)
 
 **Branch:** `feature/08-hostinger-deploy` (uncommitted; docs only).

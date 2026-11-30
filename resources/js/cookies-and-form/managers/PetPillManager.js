@@ -7,6 +7,7 @@
 
 import Pill from "../../Pill.js";
 import { FormDataManager } from "../FormDataManager.js";
+import { PetSelectionManager } from "./PetSelectionManager.js";
 
 class PetPillManager {
     /**
@@ -42,6 +43,8 @@ class PetPillManager {
                 );
             }
         });
+
+        PetSelectionManager.applyToPills();
 
         console.log(`Added ${pets.length} pet pills to #petPillsContainer.`);
     }

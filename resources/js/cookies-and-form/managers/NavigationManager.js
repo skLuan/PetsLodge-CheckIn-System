@@ -9,6 +9,7 @@ import Utils from "../../Utils.js";
 import config from "../config.js";
 import { FormDataManager } from "../FormDataManager.js";
 import { PopupManager } from "./PopupManager.js";
+import { PetSelectionManager } from "./PetSelectionManager.js";
 import { CookieReactivityManager } from "../reactivitySystem/CookieReactivityManager.js";
 import { SummaryRenderer } from "../reactivitySystem/SummaryRenderer.js";
 
@@ -158,6 +159,23 @@ class NavigationManager {
         // List steps are only rendered for the step that is current when data changes
         // (UIManager.updateUIFromCookieData). Render them on step entry too, otherwise
         // reloading on another step and navigating here shows them empty.
+        // Pill selection is shared across steps. On the pet-info step it must show
+        // only the pet loaded in the form — a selection left by step 3 ("Same
+        // feeding for all", a feeding-target pill) made "Add Pet" overwrite a pet.
+        if (currentStep === FORM_CONFIG.STEPS.PET_INFO - 1) {
+            PetSelectionManager.applyToPills();
+        }
+
+        // ...and "Same feeding for all" selects every pill on step 3; restore that
+        // after step 2 cleared it.
+        if (currentStep === FORM_CONFIG.STEPS.FEEDING_MEDICATION - 1) {
+            const sameFeedingForAll = document.getElementById('sameFeedingForAll');
+            if (sameFeedingForAll?.checked) {
+                document.querySelectorAll('#petPillsContainer .pill')
+                    .forEach((pill) => pill.classList.add('selected'));
+            }
+        }
+
         if (currentStep === FORM_CONFIG.STEPS.FEEDING_MEDICATION - 1 || currentStep === FORM_CONFIG.STEPS.INVENTORY - 1) {
             const cookieData = FormDataManager.getCheckinData();
             if (cookieData) {

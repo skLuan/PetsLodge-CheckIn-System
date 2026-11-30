@@ -2,14 +2,14 @@
 
 namespace App\Services;
 
-use App\Models\Pet;
+use App\Models\Castrated;
+use App\Models\CheckIn;
 use App\Models\Food;
-use App\Models\Medicine;
 use App\Models\Gender;
 use App\Models\KindOfPet;
-use App\Models\Castrated;
+use App\Models\Medicine;
 use App\Models\MomentOfDay;
-use App\Models\CheckIn;
+use App\Models\Pet;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -38,14 +38,15 @@ class CheckInPetService
     /**
      * Process pet data from check-in form
      *
-     * @param \App\Models\User $user The user instance
-     * @param array $petData The pet data from the check-in form
+     * @param  \App\Models\User  $user  The user instance
+     * @param  array  $petData  The pet data from the check-in form
      * @return Pet The processed pet instance
+     *
      * @throws \Exception If pet data is invalid
      */
     public function processPet($user, array $petData): Pet
     {
-        if (!isset($petData['info'])) {
+        if (! isset($petData['info'])) {
             throw new \Exception('Pet info is required');
         }
 
@@ -63,10 +64,10 @@ class CheckInPetService
 
         // Check if pet exists (by user and basic info)
         $pet = Pet::where('user_id', $user->id)
-                  ->where('name', $petInfo['petName'])
-                  ->where('race', $petInfo['petBreed'])
-                  ->where('color', $petInfo['petColor'])
-                  ->first();
+            ->where('name', $petInfo['petName'])
+            ->where('race', $petInfo['petBreed'])
+            ->where('color', $petInfo['petColor'])
+            ->first();
 
         $petAttributes = [
             'name' => $petInfo['petName'] ?? null, // Add pet name
@@ -99,9 +100,10 @@ class CheckInPetService
      * Handles both fast check-in (with existing petId) and sequential form submissions (without petId).
      * If petId is provided, updates the existing pet record instead of creating a new one.
      *
-     * @param \App\Models\User $user The user instance
-     * @param array $petInfo The pet information array
+     * @param  \App\Models\User  $user  The user instance
+     * @param  array  $petInfo  The pet information array
      * @return Pet The created or updated pet instance
+     *
      * @throws \Exception If pet data is invalid
      */
     public function processPetInfo($user, array $petInfo): Pet
@@ -131,25 +133,43 @@ class CheckInPetService
         ];
 
         // Check if updating an existing pet (fast check-in with petId)
-        if (!empty($petInfo['petId'])) {
+        if (! empty($petInfo['petId'])) {
             $pet = Pet::where('id', $petInfo['petId'])
-                      ->where('user_id', $user->id)
-                      ->first();
+                ->where('user_id', $user->id)
+                ->first();
 
             if ($pet) {
                 // Update existing pet
                 $pet->update($petAttributes);
                 Log::info('CheckInPetService: Updated existing pet via fast check-in', [
                     'pet_id' => $pet->id,
-                    'user_id' => $user->id
+                    'user_id' => $user->id,
                 ]);
+
                 return $pet;
             } else {
                 Log::warning('CheckInPetService: Pet ID provided but pet not found', [
                     'pet_id' => $petInfo['petId'],
-                    'user_id' => $user->id
+                    'user_id' => $user->id,
                 ]);
             }
+        }
+
+        // A retried submission: when a check-in fails half-way, pressing Submit
+        // again replays the whole sequence, and a new check-in's draft carries
+        // no pet ids. Without this every replay created a second row for each
+        // pet already saved, plus a second open stay for it. Only a pet with an
+        // OPEN stay is reused — a returning pet on a new visit still gets a
+        // new row, as before.
+        $openPet = $this->findPetWithOpenStay($user, $petInfo, $kindOfPet->id);
+        if ($openPet) {
+            $openPet->update($petAttributes);
+            Log::info('CheckInPetService: Reused pet with an open stay (resubmission)', [
+                'pet_id' => $openPet->id,
+                'user_id' => $user->id,
+            ]);
+
+            return $openPet;
         }
 
         // Create a new pet for sequential submissions or if pet not found
@@ -159,19 +179,34 @@ class CheckInPetService
         Log::info('CheckInPetService: Created new pet', [
             'pet_id' => $pet->id,
             'user_id' => $user->id,
-            'from_fast_checkin' => !empty($petInfo['petId'])
+            'from_fast_checkin' => ! empty($petInfo['petId']),
         ]);
 
         return $pet;
     }
 
     /**
+     * The owner's pet with the same name, type, breed and colour that is in
+     * an open stay right now, if any.
+     */
+    private function findPetWithOpenStay($user, array $petInfo, int $kindOfPetId): ?Pet
+    {
+        return Pet::where('user_id', $user->id)
+            ->where('name', $petInfo['petName'])
+            ->where('kind_of_pet_id', $kindOfPetId)
+            ->where('race', $petInfo['petBreed'])
+            ->where('color', $petInfo['petColor'])
+            ->whereIn('id', CheckIn::open()->where('user_id', $user->id)->select('pet_id'))
+            ->orderBy('id')
+            ->first();
+    }
+
+    /**
      * Process feeding and medication for a pet
      *
-     * @param Pet $pet The pet instance
-     * @param CheckIn $checkIn The check-in instance
-     * @param array $petData The pet data containing feeding and medication info
-     * @return void
+     * @param  Pet  $pet  The pet instance
+     * @param  CheckIn  $checkIn  The check-in instance
+     * @param  array  $petData  The pet data containing feeding and medication info
      */
     public function processFeedingAndMedication(Pet $pet, CheckIn $checkIn, array $petData): void
     {
@@ -179,7 +214,7 @@ class CheckInPetService
             'pet_id' => $pet->id,
             'checkin_id' => $checkIn->id,
             'feeding_count' => isset($petData['feeding']) ? count($petData['feeding']) : 0,
-            'medication_count' => isset($petData['medication']) ? count($petData['medication']) : 0
+            'medication_count' => isset($petData['medication']) ? count($petData['medication']) : 0,
         ]);
 
         // The payload is the pet's full list, not a delta: replace, so re-saving

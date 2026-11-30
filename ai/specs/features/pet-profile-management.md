@@ -28,7 +28,8 @@ check-in flow** and **read** via the owner/pre-fill lookups:
   `CheckInFormController@newForm` / `@newFormPreFilled` eager-loads
   `pets.kindOfPet`, `pets.gender`, `pets.castrated` to pre-fill the form.
 - `POST /api/checkin/step2/pet-info` → `CheckInApiController@submitPetInfo` persists pet data.
-- `POST /api/checkin/submit` → full submit also upserts pets via `CheckInPetService`.
+- Without a `petId`, step 2 reuses the owner's pet with the same name/type/breed/colour
+  **only if it has an open stay** (a retried submission); otherwise it creates a new pet.
 
 ## Backend
 

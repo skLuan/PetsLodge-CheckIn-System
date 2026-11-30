@@ -2,18 +2,21 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
     /**
-     * A basic test example.
+     * The landing route sends clients straight to the phone-entry page.
+     * (Breeze's stock test expected a 200 welcome page that no longer exists.)
      */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_the_root_url_redirects_to_check_in(): void
     {
-        $response = $this->get('/');
+        $this->get('/')->assertRedirect('/check-in');
+    }
 
-        $response->assertStatus(200);
+    public function test_the_check_in_page_loads(): void
+    {
+        $this->get('/check-in')->assertOk();
     }
 }

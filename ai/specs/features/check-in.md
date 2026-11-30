@@ -31,8 +31,9 @@ the **single source of truth**; the UI reacts automatically to changes.
 - `DELETE /delete-check-in/{id}` (one pet) / `DELETE /delete-booking/{id}` (the whole booking).
 
 **API** (`routes/api.php` → `CheckInApiController`):
-- `POST /api/checkin/submit` → `submitCheckIn` (one-shot whole-form submit).
 - `POST /api/checkin/autosave` → `autoSaveCheckIn` (stub — returns success).
+- The one-shot `POST /api/checkin/submit` was removed 2026-11-30 (it always 500'd).
+  Retrying the step sequence is idempotent: step 2 reuses a pet that still has an open stay.
 - `POST /api/checkin/step1/user-info` → `submitUserInfo`
 - `POST /api/checkin/step2/pet-info` → `submitPetInfo`
 - `POST /api/checkin/step3/pet-health` → `submitPetHealth`

@@ -169,15 +169,16 @@ php artisan test --filter=SomeTest              # single test
 
 > ⚠️ There is **no automated JS test suite**. For frontend changes, verify manually
 > in the browser (see the debug helpers in §8) and check the browser console for errors.
+> `scripts/qa/*.mjs` are dependency-free headless-Chrome checks (CDP, Node 22+) that
+> drive the real wizard — see the header of `scripts/qa/pet-selection.mjs` for how to run.
+> Note: a fresh browser must pass **step 1** first, or the wizard drops the draft (URL
+> phone ≠ draft phone) and later steps silently save nothing.
 
-**Known-red tests (pre-existing, not your change):** `ExampleTest`, `Auth\RegistrationTest
-> new users can register`, and both `CheckInSubmissionTest` cases. The practical gate is
-"**no new failures**", not "all green". Current baseline: **156 passed / 4 failed** (Plan 04 health-details fix, 2026-11-25).
-
-> The two `CheckInSubmissionTest` failures are caused by `CheckInApiController::submitCheckIn`
-> calling `CheckInService::submitCheckIn()`, **a method that does not exist** — so
-> `/api/checkin/submit` always returns 500. (Confirmed 2026-08-04; an earlier guess that
-> blamed missing seed data was wrong.) Fixing it belongs to Plan 05.
+**The suite is all green since 2026-11-30: 170 passed / 0 failed** (Plan 05). The gate is
+now "**everything passes**". The four tests that used to be red were fixed, not skipped:
+`ExampleTest` (asserts `/` → `/check-in`), `Auth\RegistrationTest` (registration is closed —
+`routes/auth.php` in §5), and `CheckInSubmissionTest` (rewritten against the real step1→step5 flow; the
+dead `/api/checkin/submit` endpoint it targeted was removed).
 
 ---
 
@@ -230,7 +231,9 @@ The heart of the app. **`cookies-and-form/` is where most feature work happens.*
 
 **`managers/`** (each handles one slice of the form):
 `EditingModeManager` (edit vs. create + original snapshot), `CoreDataManager`,
-`PetManager` / `PetPillManager`, `HealthFormManager`, `InventoryManager` /
+`PetManager` / `PetPillManager`, `PetSelectionManager` (which pet the step-2 form is
+editing — **"Add Pet" vs "Save Pet" is decided by it, never by `.pill.selected`**, which
+step 3 also changes), `HealthFormManager`, `InventoryManager` /
 `InventoryFormManager`, `FormHandler`, `NavigationManager`, `ValidationManager`,
 `SubmissionManager`, `PopupManager`, `CheckInSummaryUpdater`, `FastCheckinManager`,
 `UtilitiesManager`, `index.js` (barrel export).
@@ -269,13 +272,16 @@ The heart of the app. **`cookies-and-form/` is where most feature work happens.*
   (after an edit; web so it can see a staff session), `/drop-in`, `/petstaff/dashboard`,
   `/petstaff/terms`, `/signatures` (store/show), `/petstaff/check-in/{id}/document`,
   `/health`, admin monitoring.
-- `routes/api.php` — form API: `/api/checkin/submit`, `/api/checkin/autosave`,
+- `routes/api.php` — form API: `/api/checkin/autosave` (a no-op stub),
   per-step `/api/checkin/step1..step5/...`, `/api/update-session-checkin`, `/api/check-user`,
   `/api/terms/active`.
 
 > Staff URLs (`/petstaff/*`), route names (`petstaff.*`) and views (`petstaff/`) all use
 > the same hyphen-free spelling (unified 2026-11-27). Still prefer `route()`.
-- `routes/auth.php` — Breeze auth routes.
+- `routes/auth.php` — Breeze auth routes, **minus `register`**: Breeze created every
+  account as `ADMIN`, so public sign-up was removed (2026-11-30). Make staff logins with
+  `php artisan staff:create email --name= --phone= [--role=SUPER_ADMIN]` (asks for the
+  password interactively; `app/Console/Commands/CreateStaffUser.php`).
 
 ### Other
 - `database/migrations/`, `database/seeders/` — schema & seed data.
@@ -378,9 +384,8 @@ Rules that keep this from breaking:
 3. **Invalid/missing owner email is a skip, not an error** — guarded in each listener.
 4. **Inline CSS + tables only** in `resources/views/emails/`. Email clients discard
    `<style>` blocks and external stylesheets.
-5. **`/api/checkin/submit` is dead code** — it calls `CheckInService::submitCheckIn()`,
-   which does not exist, so it always 500s. Don't wire anything new to it; the live
-   path is step1→step5.
+5. **The only submission path is step1→step5.** The one-shot `/api/checkin/submit` called
+   a method that never existed and was removed on 2026-11-30 — don't recreate it.
 6. **Something must drain the queue, and it differs per environment.** Local Docker
    uses Redis + the `queue` container. Production is **Hostinger shared hosting**: no
    Redis, no daemons — `QUEUE_CONNECTION=database` (needs the `jobs` table) drained by

@@ -92,64 +92,6 @@ class CheckInApiController extends Controller
     }
 
     /**
-     * Submit complete check-in data from cookie (legacy method)
-     *
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function submitCheckIn(Request $request)
-    {
-        try {
-            Log::info('CheckInApiController: Starting check-in submission', ['request_data' => $request->all()]);
-
-            // Validate request
-            $validator = Validator::make($request->all(), [
-                'checkin_data' => 'required|array',
-                'checkin_data.user' => 'required|array',
-                'checkin_data.user.info' => 'required|array',
-                'checkin_data.pets' => 'required|array',
-            ]);
-
-            if ($validator->fails()) {
-                Log::error('CheckInApiController: Validation failed', ['errors' => $validator->errors()]);
-
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Invalid check-in data',
-                    'errors' => $validator->errors(),
-                ], 422);
-            }
-
-            $checkinData = $request->input('checkin_data');
-            Log::info('CheckInApiController: Validation passed, processing check-in data', [
-                'user_info' => $checkinData['user']['info'] ?? null,
-                'pet_count' => count($checkinData['pets'] ?? []),
-            ]);
-
-            // Submit check-in using service
-            $result = $this->checkInService->submitCheckIn($checkinData, $this->userService, $this->petService);
-
-            Log::info('CheckInApiController: Check-in submitted successfully', $result ?? []);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Check-in submitted successfully',
-                'data' => $result,
-            ]);
-
-        } catch (\Exception $e) {
-            Log::error('CheckInApiController: Check-in submission failed', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to submit check-in: '.$e->getMessage(),
-            ], 500);
-        }
-    }
-
-    /**
      * Step 1: Submit User Info (create or verify user)
      *
      * @return \Illuminate\Http\JsonResponse
