@@ -20,6 +20,8 @@ was Plan 02's last open acceptance criterion:
 - `git mv ai/plans/active/02-transactional-emails.md ai/plans/done/`, criteria ticked,
   closing Execution notes appended.
 - Master plan row 2 → **Done** 2026-11-30.
+- The email came from a **real production check-in**, so the queue + hPanel cron path is
+  proven too → ticked Plan 08's "queued email arrives" criterion.
 - `CLAUDE.md` §5: removed "Hostinger SMTP send never happened".
 
 No code touched, no tests run. The pre-existing staged `pet-staff` → `petstaff` changes on
@@ -27,11 +29,9 @@ this branch were left as they were.
 
 ### Left for a human
 
-- Confirm **how** the email was sent: via a real check-in (queue + hPanel cron) or via
-  `php artisan mail:test`. Only the first proves Plan 08's "queued email arrives within
-  ~2 minutes of the cron tick" criterion, which stays unticked until then.
 - SPF/DKIM on `petlodge.fun` (`dig TXT petlodge.fun`).
-- `LODGE_*` contact fields are still empty.
+- `LODGE_*`: phone added to `.env.production`; address/email/website pending. Copy them
+  to the **server** `.env` and run `config:cache`, or the footer stays name-only.
 
 ---
 

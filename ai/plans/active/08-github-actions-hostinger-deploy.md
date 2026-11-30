@@ -375,7 +375,8 @@ test` and add it later. Don't paper over it with `continue-on-error`.
 - [ ] `storage/app/signatures/` still holds every pre-migration file (and the Step 0 backup exists).
 - [ ] `readlink public_html` → `public`.
 - [ ] `php artisan migrate:status` all run; `jobs` table present.
-- [ ] A queued email arrives within ~2 minutes of the cron tick, From `no-reply@petlodge.fun`.
+- [x] A queued email arrives within ~2 minutes of the cron tick, From `no-reply@petlodge.fun`.
+      *(Confirmed 2026-11-30: the confirmation email from a real production check-in arrived.)*
 - [ ] Two consecutive deploys are safe.
 
 ---
@@ -465,3 +466,10 @@ Things learned / deviations:
 - The seeded T&C text still contains the placeholder `[Insert Address]` — edit it at
   `/petstaff/terms` once a staff user exists.
 - **No `crontab` binary on the shared host** — the queue cron can only be added in hPanel.
+
+### 2026-11-30 — email verified in production
+
+A real check-in on https://petlodge.fun/ delivered its confirmation email (user report).
+That proves the whole queued path on Hostinger: `jobs` table → hPanel cron
+(`queue:work --stop-when-empty`) → SMTP `no-reply@petlodge.fun`. Plan 02 closed on the
+strength of it. SPF/DKIM still not checked with `dig`.

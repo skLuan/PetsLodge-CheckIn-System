@@ -180,7 +180,8 @@ Required `jobs` table was missing entirely and has been added
 
 - [x] **A real message through Hostinger.** Received 2026-11-30 (see below).
 - [x] `migrate --force` run on prod (Plan 08 first deploy, 2026-11-27; `jobs` present).
-- [ ] hPanel cron job confirmed; SPF/DKIM verified — tracked in Plan 08 from now on.
+- [x] hPanel cron job works (a real check-in's email arrived, 2026-11-30).
+- [ ] SPF/DKIM verified.
 
 Do not archive this plan to `ai/plans/done/` until a real Hostinger email is delivered.
 See ai/JOURNAL.md (2026-08-24) for the full findings.
@@ -193,10 +194,11 @@ The user reported the email **arrived in production** after the first Plan 08 de
 `https://petlodge.fun/`. That was the last open acceptance criterion, so the plan moved
 from `ai/plans/active/` to `ai/plans/done/`.
 
-Not verified by an agent (no server access this session), carried over to Plan 08:
+The email came from a **real check-in**, so it went through the queue + hPanel cron —
+the full production path, not a synchronous `mail:test`.
 
-- whether the message went through the **queue + hPanel cron** or a synchronous
-  `mail:test` — Plan 08's "a queued email arrives within ~2 minutes of the cron tick"
-  stays unticked until that is confirmed;
+Still open (not blocking this plan):
+
 - SPF/DKIM on `petlodge.fun` (`dig TXT`);
-- `LODGE_ADDRESS` / `LODGE_PHONE` / `LODGE_EMAIL` / `LODGE_WEBSITE` still empty → name-only footer.
+- `LODGE_ADDRESS` / `LODGE_PHONE` / `LODGE_EMAIL` / `LODGE_WEBSITE` still empty → name-only footer. The user is filling them in
+  `.env.production` (phone done 2026-11-30); the server `.env` needs the same values + `config:cache`.

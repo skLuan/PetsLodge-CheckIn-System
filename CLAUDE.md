@@ -94,10 +94,10 @@ Older journal entries and done plans mention `AIplans/`, `plans/` and a root
 
 Check `ai/JOURNAL.md` for the current list; as of the last session:
 
-- Hostinger SMTP works in production (email received 2026-11-30; Plan 02 is done).
-  Still unconfirmed: SPF/DKIM (`dig TXT petlodge.fun`) and that the hPanel queue cron
-  (`docs/DEPLOYMENT_GUIDE.md` §3) is what delivered it — see Plan 08 acceptance criteria.
-- `LODGE_ADDRESS` / `LODGE_PHONE` / `LODGE_EMAIL` are empty → emails have a name-only footer.
+- Production email works end to end (real check-in → queue → hPanel cron → Hostinger SMTP,
+  2026-11-30; Plan 02 is done). SPF/DKIM still unchecked (`dig TXT petlodge.fun`).
+- `LODGE_*` contact fields: phone added to `.env.production` 2026-11-30, the rest pending.
+  The **server** `.env` needs them too, then `php artisan config:cache`.
 - `.env.docker` holds the **live PrintNode key**. It is gitignored — keep it that way.
 - `storage/app/signatures/` is legal evidence outside the DB and git — must be writable
   and backed up in production.
