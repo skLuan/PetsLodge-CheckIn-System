@@ -106,9 +106,13 @@ Check `ai/JOURNAL.md` for the current list; as of the last session:
 
 - Production email works end to end (real check-in → queue → hPanel cron → Hostinger SMTP,
   2026-11-30; Plan 02 is done). SPF/DKIM still unchecked (`dig TXT petlodge.fun`).
-- **No staff user exists in production yet.** On the server:
-  `/opt/alt/php83/usr/bin/php artisan staff:create you@example.com --name=… --phone=…`
-  (after the Plan 05 branch is deployed).
+- **No staff user exists in production yet** (`staff:create` is deployed since
+  2026-11-30). On the server, in `~/domains/petlodge.fun`:
+  `/opt/alt/php83/usr/bin/php artisan staff:create you@example.com --name=… --phone=…`.
+  Email and phone are unique in `users` — one already used by a client check-in is refused.
+- GitHub `production` **environment** variables override repo variables in the deploy
+  job; keep `HOSTINGER_PHP` a full path there. `DEPLOY_ON_PUSH` only works as a **repo**
+  variable (the job `if:` can't see environment vars).
 - `LODGE_*` contact fields: phone added to `.env.production` 2026-11-30, the rest pending.
   The **server** `.env` needs them too, then `php artisan config:cache`.
 - `.env.docker` holds the **live PrintNode key**. It is gitignored — keep it that way.

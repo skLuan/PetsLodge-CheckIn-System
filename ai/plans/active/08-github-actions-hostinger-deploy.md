@@ -476,3 +476,30 @@ A real check-in on https://petlodge.fun/ delivered its confirmation email (user 
 That proves the whole queued path on Hostinger: `jobs` table → hPanel cron
 (`queue:work --stop-when-empty`) → SMTP `no-reply@petlodge.fun`. Plan 02 closed on the
 strength of it. SPF/DKIM still not checked with `dig`.
+
+### Second deployment — 2026-11-30 (`main` @ `b5dfa41`, Plan 05 + Plan 06 work)
+
+`develop` (every branch merged; suite 170/0) fast-forwarded to `main`, both pushed.
+The push run was **skipped** (see below); deployed with
+`gh workflow run deploy.yml --ref main -f dry_run=true`, then `dry_run=false`.
+
+- Dry run showed `--delete` removing 5 stray files in the domain root, named after the
+  owner's email, name, address, `SUPER_ADMIN` and phone (each ending in a comma) — a
+  shell command split on commas, probably an attempt to create an admin by hand. The
+  user confirmed they were junk; the real run deleted them.
+- **First real run failed at "Migrate and rebuild caches"** (`8.3: command not found`, exit
+  127) — rsync had already uploaded, the site stayed up. Cause: the **`production`
+  environment** had its own variables, created 2026-11-27 22:24, overriding the repo's:
+  `HOSTINGER_PHP=8.3` (a version, not a path) and `DEPLOY_ON_PUSH=true`. Environment
+  variables win over repository variables inside the job. Fixed `HOSTINGER_PHP` to
+  `/opt/alt/php83/usr/bin/php` on the environment.
+  Gotcha: `gh variable set … --body /opt/...` from **Git Bash** stores
+  `C:/Program Files/Git/opt/...` (MSYS path conversion) — prefix `MSYS_NO_PATHCONV=1`.
+- `DEPLOY_ON_PUSH=true` on the **environment** has no effect: the job-level `if:` is
+  evaluated before the environment is attached, so it only sees the **repo** variable
+  (unset) — that is why the push to `main` was skipped. To enable push deploys, set it as
+  a repository variable.
+- Third run green end to end: migrate (nothing new), `config:cache`, `view:cache`,
+  `queue:restart`, smoke test. Independently re-checked: `/register` 404,
+  `POST /api/checkin/submit` 404, `/check-in` 200, `/.env` 403, `/vendor/autoload.php` 404,
+  `/storage/logs/laravel.log` 403, `/storage/app/signatures/` 301 → 404.

@@ -10,6 +10,28 @@
 
 ---
 
+## Session 2026-11-30 (d) — Merge everything, deploy to production
+
+- Only `fix/05-cookie-stabilization` had commits not in `develop`; every other branch
+  (local and remote) was already contained. Merged it (`b5dfa41`), suite **170/0**,
+  fast-forwarded `main`, pushed `develop`, `main` and `fix/05-cookie-stabilization`.
+- Deployed `main` by `workflow_dispatch` (dry run, then real). Details and the three
+  runs in Plan 08 → "Second deployment": 5 junk files in the server root deleted (user
+  confirmed); first real run failed because the GitHub **`production` environment**
+  overrode `HOSTINGER_PHP` with `8.3`; fixed on the environment; third run green.
+- Production now has: idempotent retry, no `/register`, no `/api/checkin/submit`,
+  `staff:create`, the Bug 1 pet-selection fix, and the Plan 06 copy changes.
+
+### Left for a human
+
+- Create the first staff login on the server with `staff:create` (see CLAUDE.md §5).
+- Decide whether pushes to `main` should deploy: set `DEPLOY_ON_PUSH=true` as a
+  **repository** variable (the environment one does nothing), or delete it from the
+  environment to avoid confusion.
+- Smoke-test one real check-in on production with 2 pets (Bug 1 + retry fixes).
+
+---
+
 ## Session 2026-11-30 (c) — Plan 05 Bug 1: "Add Pet" overwrote / duplicated pets
 
 **Branch:** `fix/05-cookie-stabilization` (Bug 3 work committed as `4b08c80`, `0c32068`,
