@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\CheckInService;
-use App\Services\CheckInUserService;
 use App\Services\CheckInPetService;
+use App\Services\CheckInService;
 use App\Services\CheckInTransformer;
+use App\Services\CheckInUserService;
 use Illuminate\Http\Request;
 
 /**
@@ -16,8 +16,11 @@ use Illuminate\Http\Request;
 class CheckInController extends Controller
 {
     protected CheckInService $checkInService;
+
     protected CheckInUserService $userService;
+
     protected CheckInPetService $petService;
+
     protected CheckInTransformer $transformer;
 
     public function __construct(
@@ -62,14 +65,6 @@ class CheckInController extends Controller
     public function viewCheckIn(Request $request)
     {
         return app(CheckInFormController::class)->viewCheckIn($request);
-    }
-
-    /**
-     * @deprecated Use CheckInApiController::submitCheckIn instead
-     */
-    public function submitCheckIn(Request $request)
-    {
-        return app(CheckInApiController::class)->submitCheckIn($request);
     }
 
     // All private methods have been moved to appropriate services
