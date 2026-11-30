@@ -94,9 +94,9 @@ Older journal entries and done plans mention `AIplans/`, `plans/` and a root
 
 Check `ai/JOURNAL.md` for the current list; as of the last session:
 
-- **Hostinger SMTP send never happened** (Plan 02 stays in `active/` until it does):
-  `MAIL_PASSWORD` on the server, the `no-reply@petlodge.fun` mailbox, the cron line from
-  `docs/DEPLOYMENT_GUIDE.md` §3, `migrate --force` for `jobs`, SPF/DKIM.
+- Hostinger SMTP works in production (email received 2026-11-30; Plan 02 is done).
+  Still unconfirmed: SPF/DKIM (`dig TXT petlodge.fun`) and that the hPanel queue cron
+  (`docs/DEPLOYMENT_GUIDE.md` §3) is what delivered it — see Plan 08 acceptance criteria.
 - `LODGE_ADDRESS` / `LODGE_PHONE` / `LODGE_EMAIL` are empty → emails have a name-only footer.
 - `.env.docker` holds the **live PrintNode key**. It is gitignored — keep it that way.
 - `storage/app/signatures/` is legal evidence outside the DB and git — must be writable

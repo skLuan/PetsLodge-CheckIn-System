@@ -28,7 +28,7 @@ Ship **v1.0-beta**: all features below implemented, tested, and tagged. From tha
 | Phase | Plan file | What | Who | Status |
 |---|---|---|---|---|
 | 1 | `done/01-terms-conditions-dashboard.md` | T&C: migration, editable from pet-staff dashboard (`petstaff/*`) | Us | **Done** 2026-08-04 (`feature/01-terms-dashboard`) |
-| 2 | `active/02-transactional-emails.md` | Emails via Hostinger SMTP: check-in, drop-in, drop-out + templates | Us | **Code complete** 2026-08-04 (`feature/02-transactional-emails`) — verified over real SMTP (mailpit); **awaiting Hostinger credentials** for the production send, then archive to `done/` |
+| 2 | `done/02-transactional-emails.md` | Emails via Hostinger SMTP: check-in, drop-in, drop-out + templates | Us | **Done** 2026-11-30 (`feature/02-transactional-emails`, code 2026-08-04) — production email through Hostinger received after the Plan 08 deploy |
 | 3 (parallel) | `active/05-cookie-stabilization-bugs.md` | Cookie system stabilization + backend/UI bugs (incl. add-pet stuck in edit) | Mid dev | Pending |
 | 4 | `done/03-signature-module.md` | Signature pad for drop-in, stored in storage + URL in DB | Us | **Done** 2026-08-24 (`feature/03-signature-module`) — dedicated `signatures` table (not a `users` column), private disk, drop-in gated on signing. ⚠️ **Step 7 (printing config) still open for production**: PrintNode API key not yet held, and a privacy decision is pending on publicly-fetchable PDFs. Local flow unblocked via `PRINTNODE_FAKE=true`. |
 | 5 | `active/04-multi-pet-health-food.md` (+ `active/04b-health-form-per-pet-draft.md`, an unexecuted Kilo draft for the health-form half) | Per-pet warnings/health + per-pet food (currently single-pet only) | Us | Pending |

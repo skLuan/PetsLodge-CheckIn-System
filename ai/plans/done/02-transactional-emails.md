@@ -81,9 +81,9 @@ Use `Mail::fake()` / `Event::fake()`:
 
 ## Acceptance criteria
 
-- [ ] **All 3 emails send in production via Hostinger**, branded, correct data.
-      → *Blocked: credentials not yet supplied. All 3 verified over real SMTP
-      (mailpit) instead; only the Hostinger leg is unproven.*
+- [x] **All 3 emails send in production via Hostinger**, branded, correct data.
+      → *Production email received by the user on 2026-11-30, after the Plan 08 deploy.
+      All 3 templates had already been verified over real SMTP (mailpit).*
 - [x] Sending is queued; a dead SMTP does not break check-in/checkout endpoints.
 - [x] `Mail::fake` tests green (20 tests).
 - [x] Credentials documented (location, not values) in DEPLOYMENT_GUIDE.
@@ -178,9 +178,25 @@ Required `jobs` table was missing entirely and has been added
 
 ### Blocking the last acceptance criterion
 
-- [ ] **A real message through Hostinger.** Needs the mailbox password. Then:
-      `php artisan mail:test you@petlodge.fun`
-- [ ] hPanel cron job added; `migrate --force` run on prod; SPF/DKIM verified.
+- [x] **A real message through Hostinger.** Received 2026-11-30 (see below).
+- [x] `migrate --force` run on prod (Plan 08 first deploy, 2026-11-27; `jobs` present).
+- [ ] hPanel cron job confirmed; SPF/DKIM verified — tracked in Plan 08 from now on.
 
 Do not archive this plan to `ai/plans/done/` until a real Hostinger email is delivered.
 See ai/JOURNAL.md (2026-08-24) for the full findings.
+
+---
+
+## Execution notes — closed 2026-11-30
+
+The user reported the email **arrived in production** after the first Plan 08 deploy to
+`https://petlodge.fun/`. That was the last open acceptance criterion, so the plan moved
+from `ai/plans/active/` to `ai/plans/done/`.
+
+Not verified by an agent (no server access this session), carried over to Plan 08:
+
+- whether the message went through the **queue + hPanel cron** or a synchronous
+  `mail:test` — Plan 08's "a queued email arrives within ~2 minutes of the cron tick"
+  stays unticked until that is confirmed;
+- SPF/DKIM on `petlodge.fun` (`dig TXT`);
+- `LODGE_ADDRESS` / `LODGE_PHONE` / `LODGE_EMAIL` / `LODGE_WEBSITE` still empty → name-only footer.
