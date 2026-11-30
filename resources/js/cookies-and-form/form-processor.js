@@ -14,7 +14,8 @@ import {
     HealthFormManager,
     NavigationManager,
     SubmissionManager,
-    FastCheckinManager
+    FastCheckinManager,
+    PetSelectionManager
 } from "./managers/index.js";
 import { FormDataManager } from "./FormDataManager.js";
 import { FormUpdater } from "./reactivitySystem/FormUpdater.js";
@@ -167,14 +168,20 @@ document.addEventListener("DOMContentLoaded", async function () {
                 return;
             }
 
-            // If a pet pill is selected, update that pet; otherwise add a new one.
-            const selectedIndex = FormDataManager.getCurrentSelectedPetIndex();
-            FormDataManager.handleFormStep(1, data, selectedIndex);
+            // Update the pet explicitly loaded for editing; otherwise add a new one.
+            // Never decide from `.pill.selected` — other steps change it (Plan 05 Bug 1).
+            let editingIndex = PetSelectionManager.getEditingIndex();
+            if (editingIndex !== null && !FormDataManager.getAllPetsFromCheckin()[editingIndex]) {
+                console.error(`[petInfoForm] Edited pet #${editingIndex} no longer exists; saving as a new pet.`);
+                editingIndex = null;
+            }
+            FormDataManager.handleFormStep(1, data, editingIndex);
 
-            // Clear the form and deselect so the next submit adds a new pet again.
+            // Back to "add" mode so the next submit adds a new pet.
+            PetSelectionManager.stopEditing();
             petInfoForm.reset();
-            document.querySelectorAll("#petPillsContainer .pill.selected")
-                .forEach((p) => p.classList.remove("selected"));
+            HealthFormManager.loadPetHealth(null);
+            PetSelectionManager.applyToPills();
             setPetSubmitButtonLabel(false);
 
             scrollTo({ top: 0, behavior: "smooth" });
@@ -198,7 +205,15 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (confirmDeleteBtn) {
         confirmDeleteBtn.addEventListener("click", function () {
             if (pendingDeletePetIndex !== null) {
+                const editedPetRemoved = PetSelectionManager.handlePetRemoved(pendingDeletePetIndex);
                 FormDataManager.removePetFromCheckin(pendingDeletePetIndex);
+
+                if (editedPetRemoved && petInfoForm) {
+                    petInfoForm.reset();
+                    HealthFormManager.loadPetHealth(null);
+                    setPetSubmitButtonLabel(false);
+                }
+                PetSelectionManager.applyToPills();
             }
             pendingDeletePetIndex = null;
             if (confirmDeleteModal) confirmDeleteModal.classList.add("hidden");
@@ -231,10 +246,14 @@ document.addEventListener("DOMContentLoaded", async function () {
                     form.reset();
                     FormUpdater.updatePetForm(pet);
                     HealthFormManager.loadPetHealth(index);
+                    PetSelectionManager.startEditing(index);
+                    setPetSubmitButtonLabel(true);
                 }
-                setPetSubmitButtonLabel(true);
             }
-        } else {
+        } else if (currentStep === FORM_CONFIG.STEPS.PET_INFO - 1) {
+            // Deselected on the pet-info step: back to "add" mode. On other steps a
+            // pill only picks the feeding target and must not touch the pet form.
+            PetSelectionManager.stopEditing();
             if (form) {
                 form.reset();
                 HealthFormManager.loadPetHealth(null);

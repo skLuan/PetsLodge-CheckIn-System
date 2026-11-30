@@ -7,6 +7,7 @@
 
 import { FormDataManager } from "../FormDataManager.js";
 import Utils from "../../Utils.js";
+import { PetSelectionManager } from "./PetSelectionManager.js";
 
 class FormHandler {
     /**
@@ -91,13 +92,13 @@ class FormHandler {
             }
         }
 
-        // Step 1: Pet Info (first pet or selected pill)
+        // Step 1: Pet Info — only the pet explicitly being edited. It used to fall
+        // back to pet 0, so the form opened full of pet 0's data under an
+        // "Add Pet" button and submitting it duplicated that pet.
         const petForm = forms[1];
-        if (petForm) {
-            const selectedPetIndex = document.querySelector(".pill.selected")
-                ? parseInt(document.querySelector(".pill.selected").dataset.index, 10)
-                : 0;
-            const petData = checkinData.pets?.[selectedPetIndex]?.info || {};
+        const editingIndex = PetSelectionManager.getEditingIndex();
+        if (petForm && editingIndex !== null) {
+            const petData = checkinData.pets?.[editingIndex]?.info || {};
             this._populateForm(petForm, petData);
         }
 
