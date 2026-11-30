@@ -38,8 +38,12 @@ Older journal entries and done plans mention `AIplans/`, `plans/` and a root
 4. **Before running any test**, confirm it targets `petslodge_testing`, not the dev DB.
    `RefreshDatabase` has already wiped the dev database once. If MySQL isn't up, the
    suite fails with `Access denied for user 'root'@…` — start MySQL first.
-5. Note the baseline: the known-red tests are listed in `AGENTS.md` §4. The gate is
-   **no new failures**.
+   If `app`/`queue` won't start with *"Are you trying to mount a directory onto a file"*,
+   `.env.docker` is missing and Docker created an empty **directory** in its place
+   (happened 2026-11-27). `rmdir .env.docker`, rebuild it from `.env` with
+   `DB_HOST=mysql`, and tell the user the PrintNode key in it must be re-entered.
+5. Note the baseline (`AGENTS.md` §4). Since 2026-11-30 the suite is **all green** —
+   any failure is yours to explain.
 
 ## 3. How to work
 
@@ -87,8 +91,14 @@ Older journal entries and done plans mention `AIplans/`, `plans/` and a root
   `bookingSiblings()`, `/view-check-in` and Edit use `openBookingOf()`; one drop-in
   signature and one PDF cover every pet. Don't query `whereNull('check_out')` alone.
 - A **signed** check-in can only be deleted by pet staff or above (`canBeDeletedBy()`).
-- **The app is not live yet**, which is why Plan 07 could be destructive. If real
-  check-ins exist, destructive migrations without backfill are wrong — stop and re-plan.
+- **The app is LIVE** at https://petlodge.fun since 2026-11-27, with real check-ins.
+  (Plan 07 could be destructive only because it predates that.) Destructive migrations
+  without a backfill are now wrong — stop and re-plan, and back up the DB first.
+- **Step 2 reuses a pet only while it has an open stay** (same owner, name, type, breed,
+  colour) — that is what makes a retried submission idempotent. A returning pet on a new
+  visit still gets a new `pets` row. Don't widen the match without a product decision.
+- There is **no public `/register`** (it made everyone `ADMIN`). Staff logins come from
+  `php artisan staff:create`.
 
 ## 5. Open items waiting on a human
 
@@ -96,6 +106,9 @@ Check `ai/JOURNAL.md` for the current list; as of the last session:
 
 - Production email works end to end (real check-in → queue → hPanel cron → Hostinger SMTP,
   2026-11-30; Plan 02 is done). SPF/DKIM still unchecked (`dig TXT petlodge.fun`).
+- **No staff user exists in production yet.** On the server:
+  `/opt/alt/php83/usr/bin/php artisan staff:create you@example.com --name=… --phone=…`
+  (after the Plan 05 branch is deployed).
 - `LODGE_*` contact fields: phone added to `.env.production` 2026-11-30, the rest pending.
   The **server** `.env` needs them too, then `php artisan config:cache`.
 - `.env.docker` holds the **live PrintNode key**. It is gitignored — keep it that way.
@@ -104,7 +117,7 @@ Check `ai/JOURNAL.md` for the current list; as of the last session:
 
 ## 6. Finishing a session
 
-1. Tests: full suite, no new failures. Report the real numbers.
+1. Tests: full suite, all green. Report the real numbers.
 2. Pint on the PHP files you changed.
 3. JS changes: verified in the browser, console clean (there is no JS test runner).
 4. If a plan is fully done: `git mv` it to `ai/plans/done/`, append Execution notes,

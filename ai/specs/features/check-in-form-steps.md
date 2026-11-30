@@ -19,7 +19,7 @@ records known discrepancies between the UI and the backend.
 | 4 | Health ("Did you notice unusual health behavior…") | `components/forms/health-info.blade.php` | `HEALTH_INFO` (4) | `POST /api/checkin/step3/pet-health` |
 | 5 | Inventory Items | `components/forms/inventory.blade.php` | `INVENTORY` (5) | `POST /api/checkin/step5/extra-info` |
 | 6 | Grooming | `components/steps/grooming.blade.php` | `GROOMING` (6) | (see [services-and-inventory.md](services-and-inventory.md)) |
-| 7 | Review / Submit | `components/steps/review-submit.blade.php` | `THANKS` (7) | `POST /api/checkin/submit` |
+| 7 | Review / Submit | `components/steps/review-submit.blade.php` | `THANKS` (7) | `POST /api/checkin/step1..step5` (sequential, per pet) |
 
 `ValidationManager.handleFormStep()` uses **0-based** indices (`STEPS.X - 1`), so "step 0"
 is Owner Info, "step 1" is Pet Info, and so on.
@@ -239,8 +239,8 @@ Per pet: `health: { unusualHealthBehavior: bool, healthBehaviors: string, warnin
 
 ## Steps 6–7 (context only)
 
-- **Step 6 — Grooming** (optional) and **Step 7 — Review / Submit** (summary + terms + one-shot
-  `POST /api/checkin/submit`) are summarized in [check-in.md](check-in.md); grooming service
+- **Step 6 — Grooming** (optional) and **Step 7 — Review / Submit** (summary + terms + the sequential
+  `POST /api/checkin/step1..step5` submission) are summarized in [check-in.md](check-in.md); grooming service
   details live in [services-and-inventory.md](services-and-inventory.md).
 
 ## Key files

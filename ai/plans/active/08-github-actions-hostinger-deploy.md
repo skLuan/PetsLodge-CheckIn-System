@@ -314,6 +314,9 @@ To unlock `optimize` later, move those 3 closures into controller actions.
 
 ### Tests as a gate
 
+> **Update 2026-11-30:** the suite is all green (170/0) since Plan 05, so the gate can be
+> added now.
+
 Both reference repos run tests before deploying. PetsLodge cannot yet: 4 tests are
 known-red (`AGENTS.md` §4), so the gate would never pass. Either fix those first (Plan 05
 owns the two `CheckInSubmissionTest` cases) or start with `deploy.yml` having no `needs:

@@ -25,8 +25,8 @@ services**, **feeding schedules**, **medication schedules**, and **inventory ite
 
 - `POST /api/checkin/step5/extra-info` → `CheckInApiController@submitExtraInfo`
   (inventory + grooming).
-- `POST /api/checkin/submit` → full submit also calls
-  `CheckInService::processInventory()` and `processExtraServices()`.
+- Both are replace-not-append (`items` deleted and re-created, services `sync`ed), so a
+  resubmitted step 5 never duplicates them.
 - Feeding & medication are captured in step 3/5 and rendered through the
   `feeding-medication` pop-up.
 

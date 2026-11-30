@@ -36,7 +36,7 @@ The application is a single Laravel app whose functionality spans these modules.
 - **Check-In** — The signature multi-step flow (owner info → pet info → pet health →
   check-in data → extra info/services). All form state is held in the `pl_checkin_data`
   cookie as the single source of truth, with per-step API submission
-  (`/api/checkin/step1..step5`) and a one-shot submit path (`/api/checkin/submit`).
+  (`/api/checkin/step1..step5`).
 - **Pet Profile Management** — Detailed pet records: name, kind/breed, gender, castrated,
   color, weight, birth date, health conditions, and warnings; linked to an owner.
 - **Owner (User) Management** — Owner contact info (name, phone, email, full address)

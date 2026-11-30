@@ -51,3 +51,52 @@ Systematic pass, not whack-a-mole:
 - [ ] Size audit documented (actual bytes for a 3-pet check-in) + decision if migration needed.
 - [ ] Idempotent step endpoints with tests.
 - [ ] Findings written into `CHECKIN_COOKIE_REFACTOR_README.md`.
+
+---
+
+## Execution notes — 2026-11-30 (`fix/05-cookie-stabilization`, taken over from the mid dev)
+
+### Bug 3 — backend counterparts: DONE
+
+Audit of every step endpoint for a replayed request:
+
+| Step | Already idempotent? |
+|---|---|
+| 1 user | yes — matched by phone; emergency contact `updateOrCreate` |
+| 2 pet | **no** — without `petId` it always `Pet::create`d |
+| 3 health/food/meds | yes — `findOrCreateActiveCheckIn` + foods/medicines replaced |
+| 4 check-in | yes — `findActiveCheckIn` |
+| 5 items/grooming | yes — items replaced, services `sync`ed; the mail listener coalesces |
+
+The real failure: a multi-pet submission fails half-way (e.g. step 3 of pet 2), the
+client presses Submit again, and `SubmissionManager` replays the **whole** sequence. A new
+check-in's draft has no pet ids, so every already-saved pet got a second `pets` row and a
+second open stay. Fix (backend, chosen with the user over a frontend petId write-back):
+`CheckInPetService::processPetInfo` reuses the owner's pet with the same name, type,
+breed and colour **only if it has an open stay**. A returning pet on a new visit still
+gets a new row — unchanged behaviour, pinned by a test.
+Known edge: two pets of one owner with identical name/type/breed/colour in one booking
+would collapse into one. Accepted as unrealistic.
+
+### The four known-red tests: fixed, suite 170 passed / 0 failed
+
+- **`/api/checkin/submit` removed** (route, `CheckInApiController::submitCheckIn`, the
+  deprecated `CheckInController` wrapper). It called a method that never existed; no JS
+  used it. `CheckInSubmissionTest` rewritten (7 tests) to drive step1→step5 over HTTP,
+  including a full replay and a half-failed retry, asserting row counts table by table.
+- **Public `/register` closed** — found while fixing `RegistrationTest`: Breeze's
+  `RegisteredUserController` created every account as `ADMIN`, and the route is public on
+  petlodge.fun. It only 500'd because `users.phone` is required. Routes, controller and
+  view deleted; new `php artisan staff:create` (`CreateStaffUserTest`, 5 tests) asks the
+  password interactively and only allows `PET_STAFF` / `SUPER_ADMIN`.
+- `ExampleTest` now asserts the intended `/` → `/check-in` redirect.
+
+Deviation from the plan text: the plan only asked for idempotency tests in
+`CheckInSubmissionTest`; the dead endpoint and `/register` were added with the user's OK.
+
+### Still open
+
+- **Bug 1** (add pet stays in edit mode) — JS only, needs browser QA.
+- Bug 2 items 1, 2, 3 and 5 (failure-mode inventory, rogue `document.cookie` writes,
+  schema version + quarantine on load, reactivity audit). Item 4 was done 2026-11-06.
+- Findings into `CHECKIN_COOKIE_REFACTOR_README.md`.
